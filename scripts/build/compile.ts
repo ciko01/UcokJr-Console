@@ -39,9 +39,33 @@ export function resolveOutfile(argv: readonly string[]): string {
   return argv.find((arg) => arg.length > 0 && !arg.startsWith("-")) ?? DEFAULT_BINARY_OUTFILE;
 }
 
+/**
+ * Reads `--target <bun-target>`, defaulting to the host (`bun`).
+ *
+ * `bun build --compile` can emit a binary for another platform and CPU by
+ * downloading that target's runtime, which is how the release pipeline produces
+ * the arm64 Linux build without an arm64 runner. The name must be one Bun
+ * accepts (`bun-linux-arm64`, `bun-windows-x64`, …); an unknown one fails the
+ * build rather than producing a host binary under a misleading name.
+ */
+export function resolveTarget(argv: readonly string[]): string {
+  const flag = argv.indexOf("--target");
+  if (flag === -1) return "bun";
+  const value = argv[flag + 1];
+  if (value === undefined || value.length === 0) {
+    throw new Error("--target requires a value");
+  }
+  return value;
+}
+
+/** Bun's accepted values for `build.target`, with `undefined` removed. */
+type BuildOptions = NonNullable<Parameters<typeof Bun.build>[0]>;
+type BuildTarget = NonNullable<BuildOptions["target"]>;
+
 export async function buildBinary(
   outfile: string = DEFAULT_BINARY_OUTFILE,
   buildFn: typeof Bun.build = Bun.build,
+  target: string = "bun",
 ): Promise<void> {
   // Baked into the output; see the note above before changing it. Substituted
   // through `define` rather than by assigning `process.env`, because this module
@@ -50,7 +74,7 @@ export async function buildBinary(
   const result = await buildFn({
     entrypoints: ["dist/main.js"],
     minify: true,
-    target: "bun",
+    target: target as BuildTarget,
     define: { "process.env.NODE_ENV": JSON.stringify("production") },
     compile: {
       outfile,
@@ -65,7 +89,8 @@ export async function buildBinary(
 }
 
 if (import.meta.main) {
-  await buildBinary(resolveOutfile(process.argv.slice(2))).catch((error: unknown) => {
+  const argv = process.argv.slice(2);
+  await buildBinary(resolveOutfile(argv), Bun.build, resolveTarget(argv)).catch((error: unknown) => {
     console.error("[binary] build failed:", error);
     process.exit(1);
   });

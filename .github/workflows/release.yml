@@ -14,7 +14,10 @@
 #
 # The binary is built per-OS on purpose: `bun build --compile` embeds the host
 # Bun runtime, so a Linux runner cannot emit a working macOS or Windows
-# executable. Each target therefore builds natively and uploads its own asset.
+# executable. Each target therefore builds natively and uploads its own asset —
+# except `linux-arm64`, which is cross-compiled on the x64 Linux runner because
+# Bun can download the target runtime and the arm device this fork runs on
+# (`stb-b860h`, Amlogic S905X / aarch64) has no runner to build on.
 #
 # Required repository setting: Actions must be allowed to create releases
 # (`Settings -> Actions -> General -> Workflow permissions -> Read and write`).
@@ -129,8 +132,60 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  build-linux-arm64:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --linker isolated --frozen-lockfile
+      - name: Build dashboard and AOT output
+        run: |
+          bun run dashboard:build
+          bun run build:aot
+      - name: Cross-compile the arm64 binary
+        run: bun run scripts/build/compile.ts --outfile dist/ucokjr --target bun-linux-arm64
+      - name: Stage the self-contained archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f dist/ucokjr ]; then
+            echo "::error::cross-compiled binary missing at dist/ucokjr"
+            ls -la dist || true
+            exit 1
+          fi
+          # Guard against a silent fallback to the host target: an x64 ELF in an
+          # arm64 archive would only fail once it reached the device.
+          file dist/ucokjr | tee /dev/stderr | grep -q 'ARM aarch64' || {
+            echo "::error::dist/ucokjr is not an aarch64 binary"
+            exit 1
+          }
+
+          stage="ucokjr"
+          rm -rf "$stage"
+          mkdir -p "$stage"
+          cp dist/ucokjr "$stage/ucokjr-linux-arm64"
+          cp -r migrations "$stage/migrations"
+          mkdir -p "$stage/dist"
+          cp -r dist/dashboard "$stage/dist/dashboard"
+          cp NOTICE LICENSE README.md .env.example "$stage/"
+          chmod +x "$stage/ucokjr-linux-arm64"
+
+          mkdir -p release-assets
+          tar -czf "release-assets/ucokjr-linux-arm64.tar.gz" "$stage"
+          ls -la release-assets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ucokjr-linux-arm64.tar.gz
+          path: release-assets/ucokjr-linux-arm64.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
   publish:
-    needs: build
+    needs: [build, build-linux-arm64]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -157,13 +212,14 @@ jobs:
             both.
 
             ```bash
-            tar -xzf ucokjr-linux-x64.tar.gz
+            tar -xzf ucokjr-linux-arm64.tar.gz   # or -x64, or -darwin-arm64
             cd ucokjr
-            UCOKJR_DB_MODE=lite ./ucokjr-linux-x64
+            UCOKJR_DB_MODE=lite ./ucokjr-linux-arm64
             ```
 
             Then open `http://127.0.0.1:12800/console`. On Windows, unzip and
             run `ucokjr-windows-x64.exe`. Set `PORT` to move the listener off
             the default `12800`.
 
+            `ucokjr-linux-arm64` covers aarch64 Linux (SBCs, ARM servers).
             Verify the download against `SHA256SUMS.txt`.

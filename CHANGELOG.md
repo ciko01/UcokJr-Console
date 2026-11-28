@@ -8,6 +8,25 @@ current baseline; an existing one applies the numbered files that followed it.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [4.0.5] - 2026-11-28
+
+### Added
+
+- **`ucokjr-linux-arm64`.** The release had no aarch64 Linux asset, so the
+  gateway could not run on the ARM boards this fork is deployed to (first target:
+  an Amlogic S905X set-top box on Armbian, 4 cores / 787 MB). The build is
+  cross-compiled on the x64 Linux runner, and the workflow fails if the output is
+  not an aarch64 ELF — an x64 binary in an arm64 archive would only break once it
+  reached the device.
+- `scripts/build/compile.ts` accepts `--target <bun-target>` so a cross build is
+  a first-class option rather than a hand-edited constant.
+
+### Verified
+
+- Ran the cross-compiled binary on the device under systemd (Lite mode, 111 MB
+  RSS, `MemoryMax=512M`): `/health` 200, `/console` 200, `/v1/models` 401 without
+  a key, reachable over Tailscale, and it came back up after `systemctl reboot`.
+
 ## [4.0.4] - 2026-11-28
 
 ### Changed

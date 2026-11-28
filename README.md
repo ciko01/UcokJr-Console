@@ -1,6 +1,6 @@
 # UcokJr
 
-**v4.0.4**
+**v4.0.5**
 
 > UcokJr is a fork of [risunCodex/Cartethyia](https://github.com/risunCodex/Cartethyia),
 > continued under the same GPL-3.0-only license. See [NOTICE](NOTICE) for attribution.
@@ -45,8 +45,8 @@ Use `npx ucokjr` for a local run.
 ### Standalone binary
 
 Every [release](https://github.com/ciko01/UcokJr-Console/releases) ships a self-contained
-archive per platform (`ucokjr-linux-x64.tar.gz`, `ucokjr-darwin-arm64.tar.gz`,
-`ucokjr-windows-x64.zip`). No npm, no Node — just extract and run:
+archive per platform (`ucokjr-linux-x64.tar.gz`, `ucokjr-linux-arm64.tar.gz`,
+`ucokjr-darwin-arm64.tar.gz`, `ucokjr-windows-x64.zip`). No npm, no Node — just extract and run:
 
 ```bash
 tar -xzf ucokjr-linux-x64.tar.gz
