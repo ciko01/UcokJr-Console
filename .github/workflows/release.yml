@@ -101,6 +101,12 @@ jobs:
           # first database open. Both modes ship so one download serves a lite
           # and a full install.
           cp -r migrations "$stage/migrations"
+          # The console reads `DASHBOARD_DIST`, which defaults to
+          # `./dist/dashboard` relative to the *working directory*. Keeping the
+          # build at that path is what makes `/console` answer 200 from the
+          # extracted folder; without it the gateway serves API + tray only.
+          mkdir -p "$stage/dist"
+          cp -r dist/dashboard "$stage/dist/dashboard"
           cp NOTICE LICENSE README.md .env.example "$stage/"
           chmod +x "$stage/${{ matrix.asset }}" || true
 
@@ -145,8 +151,10 @@ jobs:
           fail_on_unmatched_files: true
           body: |
             Standalone gateway build. Download the archive for your platform,
-            extract it, and keep `migrations/` **beside** the binary — the
-            gateway resolves its schema files relative to the executable.
+            extract it, and keep the folder layout intact — the gateway resolves
+            `migrations/` relative to the executable and the console build from
+            `./dist/dashboard`, so moving the binary out of the folder breaks
+            both.
 
             ```bash
             tar -xzf ucokjr-linux-x64.tar.gz
@@ -154,7 +162,8 @@ jobs:
             UCOKJR_DB_MODE=lite ./ucokjr-linux-x64
             ```
 
-            On Windows, unzip and run `ucokjr-windows-x64.exe`; set `PORT` to
-            move it off the default `12800`.
+            Then open `http://127.0.0.1:12800/console`. On Windows, unzip and
+            run `ucokjr-windows-x64.exe`. Set `PORT` to move the listener off
+            the default `12800`.
 
             Verify the download against `SHA256SUMS.txt`.

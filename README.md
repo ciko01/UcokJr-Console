@@ -1,6 +1,6 @@
 # UcokJr
 
-**v4.0.2**
+**v4.0.3**
 
 > UcokJr is a fork of [risunCodex/Cartethyia](https://github.com/risunCodex/Cartethyia),
 > continued under the same GPL-3.0-only license. See [NOTICE](NOTICE) for attribution.
@@ -54,12 +54,13 @@ cd ucokjr
 UCOKJR_DB_MODE=lite ./ucokjr-linux-x64
 ```
 
-Keep `migrations/` **beside** the binary. The gateway resolves its schema files
-relative to the executable, and a binary moved away from that folder fails at
-startup with `ENOENT: scandir 'migrations/lite-sqlite3'`. If you need the assets
-somewhere else, point `UCOKJR_PACKAGE_ROOT` at the directory holding them.
-`PORT` moves the listener off the default `12800`. Verify your download against
-the release's `SHA256SUMS.txt`.
+Keep the extracted folder layout intact. The gateway resolves `migrations/`
+relative to the executable, and the console build from `./dist/dashboard`
+relative to the working directory — move the binary out of the folder and one
+of the two breaks. If the assets live elsewhere, point `UCOKJR_PACKAGE_ROOT` at
+them and `DASHBOARD_DIST` at the build. `PORT` moves the listener off the
+default `12800`; the console is at `http://127.0.0.1:12800/console`. Verify your
+download against the release's `SHA256SUMS.txt`.
 
 Update and remove:
 

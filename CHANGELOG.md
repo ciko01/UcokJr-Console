@@ -8,6 +8,18 @@ current baseline; an existing one applies the numbered files that followed it.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [4.0.3] - 2026-11-28
+
+### Fixed
+
+- **The release archive shipped no console.** `DASHBOARD_DIST` defaults to
+  `./dist/dashboard` relative to the working directory, and the archive from
+  4.0.2 omitted it, so `/console` answered 404 on every standalone install —
+  the gateway served the API and nothing else. The archive now carries
+  `dist/dashboard` at the path the server expects.
+- README and the release notes describe the layout the archive must keep, since
+  both the schema files and the console resolve relative to it.
+
 ## [4.0.2] - 2026-11-28
 
 ### Changed
