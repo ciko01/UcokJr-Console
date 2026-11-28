@@ -12,6 +12,7 @@ import { metrics } from "../../observability/metrics";
 import { computeTokensPerSec } from "../../observability/token-speed";
 import { pushStructuredConsoleLog } from "../../observability/log-ring";
 import type { ConsoleLogLevel, ConsoleLogMetadata } from "../../observability/log-ring";
+import { log } from "../../observability/logger";
 import { isProxyDispatchRoute } from "./body-policy";
 import { notifyRequestCompleted } from "../../observability/request-notify";
 
@@ -106,6 +107,24 @@ export function createErrorNormalizationMiddleware(deps: {
       const code =
         gateway?.code ?? builtinCode ?? (isBuiltinError || isInputError ? "invalid_request" : "internal_error");
       const requestId = state?.requestId ?? crypto.randomUUID();
+      // A 5xx that leaves no server-side trace is undiagnosable: the client can
+      // only quote a request id, and nothing else records it — telemetry may be
+      // off, and this handler previously logged nothing at all, so an operator
+      // reporting "internal error, request abc" was pointing at a log that never
+      // contained it. Log the failure here, where every route group passes.
+      if (status >= 500) {
+        const failure = error instanceof Error ? error : new Error(String(error));
+        let path = "unknown";
+        try {
+          path = new URL(request.url).pathname;
+        } catch {
+          // A malformed URL must not cost us the log line we are writing for it.
+        }
+        log.error(
+          `[gateway] ${code} on ${request.method} ${path} (request ${requestId})`,
+          failure,
+        );
+      }
       const rawMessage =
         gateway !== undefined
           ? explainGatewayError(gateway)

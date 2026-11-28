@@ -8,6 +8,19 @@ current baseline; an existing one applies the numbered files that followed it.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [4.0.6] - 2026-11-28
+
+### Fixed
+
+- **An internal error left no server-side trace.** The error-normalization
+  middleware at the composition root turns any thrown error into the public
+  `{error:{code,message,requestId}}` envelope for both `/v1/*` and
+  `/console/api/*`, and it logged nothing. A 500 therefore reached the operator
+  as "quote the request id to support" while the request id appeared in no log
+  at all: telemetry could be off, the journal had only startup lines, and the
+  audit table was empty. 5xx responses now log the code, method, path, and the
+  full error at `error` level with the same request id the client sees.
+
 ## [4.0.5] - 2026-11-28
 
 ### Added
