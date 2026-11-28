@@ -8,6 +8,17 @@ current baseline; an existing one applies the numbered files that followed it.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [4.0.7] - 2026-11-28
+
+### Fixed
+
+- **Every custom provider requested a logo that does not exist.** `assetFor`
+  fell back to guessing `<icon>.webp` for any icon absent from the bundled map,
+  so a provider named `bariska` asked for `/assets/providers/bariska.webp`, got a
+  404, and only then drew initials through `onError`. The UI looked right; the
+  console and the gateway's log carried a failed request per custom provider, on
+  every load. Unknown icons now render initials directly and issue no request.
+
 ## [4.0.6] - 2026-11-28
 
 ### Fixed

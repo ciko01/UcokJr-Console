@@ -153,12 +153,22 @@ const iconAssets: Record<
   zhipucoding: { file: "zhipucoding", ext: "png" },
 };
 
+/**
+ * The logo that ships for a provider icon, or `undefined` when none does.
+ *
+ * The previous fallback guessed `<id>.webp` for any icon absent from the map, so
+ * every provider without a bundled logo — a custom one named `bariska`, say —
+ * turned into a request for a file that does not exist. The `onError` path drew
+ * the initials either way, so nothing looked broken, but each custom provider
+ * left a 404 in the browser console and in the gateway's log. Drawing the
+ * initials directly is the same result without the failed request.
+ */
 function assetFor(icon: string): {
   file: string;
   ext: "svg" | "webp" | "png" | "ico" | "jpg";
-} {
+} | undefined {
   const normalized = icon.toLowerCase().trim();
-  return iconAssets[normalized] ?? { file: normalized, ext: "webp" };
+  return iconAssets[normalized];
 }
 
 function initialsOf(name: string): string {
@@ -206,7 +216,7 @@ export const ProviderIcon = memo(function ProviderIcon({
       role="img"
       aria-label={`${name} provider`}
     >
-      {failed ? (
+      {failed || asset === undefined ? (
         <span
           style={{
             fontSize: `${Math.max(10, Math.floor(size * 0.35))}px`,
