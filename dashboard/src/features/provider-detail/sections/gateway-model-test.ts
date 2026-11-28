@@ -51,20 +51,30 @@ export function useGatewaySignedModelTest() {
       options: GatewayModelTestOptions = {},
     ): Promise<GatewayModelTestResult> => {
       const fast = options.fast === true;
-      const defaultKey = (keys.data ?? []).find(
-        (key) => key.enabled && key.revokedAt === undefined && key.isDefault,
+      // Prefer the seeded default gateway key, but accept any enabled key.
+      //
+      // First boot is the only path that creates a default, and the console has
+      // no "make default" action. An install whose setup did not produce one, or
+      // whose operator removed it, was therefore unable to run a model test at
+      // all: the toast read "the default gateway API key is unavailable" while a
+      // working key sat one line below it in the same list. The test is a local
+      // diagnostic — any enabled key that can be revealed is good enough to sign
+      // it.
+      const usableKeys = (keys.data ?? []).filter(
+        (key) => key.enabled && key.revokedAt === undefined,
       );
-      if (defaultKey === undefined) {
+      const testKey = usableKeys.find((key) => key.isDefault) ?? usableKeys[0];
+      if (testKey === undefined) {
         return {
           ok: false,
           latencyMs: 0,
-          error: "The default gateway API key is unavailable.",
+          error: "No enabled API key is available to sign the test.",
         };
       }
 
       let secret: string;
       try {
-        ({ secret } = await reveal.mutateAsync({ keyId: defaultKey.id }));
+        ({ secret } = await reveal.mutateAsync({ keyId: testKey.id }));
       } catch (err) {
         return {
           ok: false,

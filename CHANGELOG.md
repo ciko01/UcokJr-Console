@@ -8,6 +8,19 @@ current baseline; an existing one applies the numbered files that followed it.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [4.0.8] - 2026-11-28
+
+### Fixed
+
+- **Model tests demanded a default key the console cannot create.** First boot is
+  the only path that seeds the default gateway API key, and there is no
+  "make default" action anywhere in the console. An install without that key —
+  a setup that predated it, or an operator who removed it — could not run a model
+  test at all: the toast read "the default gateway API key is unavailable" while
+  an enabled key sat directly below it in the same list. The test now prefers the
+  default key and falls back to any enabled, non-revoked key; only a list with no
+  usable key at all reports a failure.
+
 ## [4.0.7] - 2026-11-28
 
 ### Fixed
