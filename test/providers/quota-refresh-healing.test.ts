@@ -6,7 +6,7 @@
  * report — the credential is still refused — and an active account just gets
  * its success stamped.
  */
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, expect, test } from "bun:test";
 import { getDb } from "../../src/persistence/boot";
 import { providerAccounts } from "../../src/persistence/schema";
 import { eq } from "drizzle-orm";
