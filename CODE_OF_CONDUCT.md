@@ -60,7 +60,7 @@ representative at an online or offline event.
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
 reported to the community leaders responsible for enforcement by opening an
-issue on the [UcokJr issue tracker](https://github.com/UcokJr/ucokjr/issues)
+issue on the [UcokJr issue tracker](https://github.com/ciko01/UcokJr-Console/issues)
 or by contacting the maintainers through the repository's primary GitHub
 account.
 

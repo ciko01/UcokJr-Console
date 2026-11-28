@@ -68,7 +68,7 @@ else
   fi
   mkdir -p "$ROOT"
   if [ ! -d "$ROOT/.git" ]; then
-    git clone --depth 1 --branch "${UCOKJR_BRANCH:-main}" "${UCOKJR_REPO_URL:-https://github.com/UcokJr/ucokjr.git}" "$ROOT"
+    git clone --depth 1 --branch "${UCOKJR_BRANCH:-main}" "${UCOKJR_REPO_URL:-https://github.com/ciko01/UcokJr-Console.git}" "$ROOT"
   fi
 fi
 

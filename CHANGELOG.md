@@ -8,6 +8,15 @@ current baseline; an existing one applies the numbered files that followed it.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [4.0.4] - 2026-11-28
+
+### Changed
+
+- **Moved to `ciko01/UcokJr-Console`.** Every repository, issues, releases, and
+  raw-content URL in the source, docs, installer, dashboard links, and the
+  update checker was re-pointed at the new home. Release history restarts here:
+  the archives and checksums from `ucokjr/ucokjr` were not carried over.
+
 ## [4.0.3] - 2026-11-28
 
 ### Fixed

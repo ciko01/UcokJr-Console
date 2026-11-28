@@ -7,13 +7,13 @@
  * nobody can act on. The request is made here, server-side, and any failure
  * degrades to "no update known" rather than an error the operator must read.
  *
- * Releases are read from the primary repository `UcokJr/ucokjr`. The
+ * Releases are read from the primary repository `ciko01/UcokJr-Console`. The
  * historical original `risunCode/UcokJr` is hidden from public view, so
  * its releases endpoint answers 404; the primary is where releases are
  * published and where this check must point so the update indicator does not
  * silently read "no update known" forever.
  */
-const REPOSITORY = "UcokJr/ucokjr";
+const REPOSITORY = "ciko01/UcokJr-Console";
 
 /**
  * Fork-local guard. This tree is renamed and served from Rover's own dev

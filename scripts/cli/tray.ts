@@ -101,7 +101,7 @@ async function runTray(): Promise<void> {
   const port = resolvePort();
   const drainToken = ensureDrainToken();
   const dashboardUrl = `http://127.0.0.1:${port}/console`;
-  const releasesUrl = "https://github.com/UcokJr/ucokjr/releases";
+  const releasesUrl = "https://github.com/ciko01/UcokJr-Console/releases";
   const currentVersion = await readInstalledVersion();
 
   let gateway: Bun.Subprocess | null = null;

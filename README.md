@@ -1,6 +1,6 @@
 # UcokJr
 
-**v4.0.3**
+**v4.0.4**
 
 > UcokJr is a fork of [risunCodex/Cartethyia](https://github.com/risunCodex/Cartethyia),
 > continued under the same GPL-3.0-only license. See [NOTICE](NOTICE) for attribution.
@@ -22,7 +22,7 @@ Built with Bun, TypeScript, Elysia, embedded SQLite or external PostgreSQL, and 
 
 > **Repository availability**
 >
-> - **GitHub:** <https://github.com/UcokJr/ucokjr>
+> - **GitHub:** <https://github.com/ciko01/UcokJr-Console>
 > - **npm:** <https://www.npmjs.com/package/ucokjr>
 >
 > The dashboard and console point at the GitHub primary. Stars and forks are
@@ -44,7 +44,7 @@ Use `npx ucokjr` for a local run.
 
 ### Standalone binary
 
-Every [release](https://github.com/UcokJr/ucokjr/releases) ships a self-contained
+Every [release](https://github.com/ciko01/UcokJr-Console/releases) ships a self-contained
 archive per platform (`ucokjr-linux-x64.tar.gz`, `ucokjr-darwin-arm64.tar.gz`,
 `ucokjr-windows-x64.zip`). No npm, no Node — just extract and run:
 

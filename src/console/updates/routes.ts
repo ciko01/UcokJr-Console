@@ -52,7 +52,7 @@ const MEMORY_GROWTH_WINDOW_MS = 60_000;
 const MEMORY_GROWTH_MIN_BYTES = 64 * 1024 * 1024;
 const MEMORY_GROWTH_RATIO = 1.2;
 const MAX_MEMORY_SAMPLES = 8;
-const RELEASES_URL = "https://github.com/UcokJr/ucokjr/releases";
+const RELEASES_URL = "https://github.com/ciko01/UcokJr-Console/releases";
 
 interface NotificationEvent {
   readonly id: string;

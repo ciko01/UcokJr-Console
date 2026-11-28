@@ -1,7 +1,7 @@
 /**
  * Public source and distribution links, in one place.
  *
- * `UcokJr/ucokjr` is the primary repository and the destination of every public
+ * `ciko01/UcokJr-Console` is the primary repository and the destination of every public
  * surface — header links, the GitHub badge, and the star/fork counts.
  *
  * Only destinations that actually resolve belong in this file. Two entries were
@@ -19,7 +19,7 @@
  */
 
 /** The primary repository, publicly reachable. */
-export const GITHUB_REPO = "UcokJr/ucokjr";
+export const GITHUB_REPO = "ciko01/UcokJr-Console";
 export const GITHUB_REPO_URL = `https://github.com/${GITHUB_REPO}`;
 export const GITHUB_RELEASES_URL = `https://github.com/${GITHUB_REPO}/releases`;
 

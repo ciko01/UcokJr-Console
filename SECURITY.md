@@ -23,7 +23,7 @@ release.
 Report it privately via the repository's GitHub Security Advisory:
 
 1. Go to
-   [github.com/UcokJr/ucokjr/security/advisories](https://github.com/UcokJr/ucokjr/security/advisories).
+   [github.com/ciko01/UcokJr-Console/security/advisories](https://github.com/ciko01/UcokJr-Console/security/advisories).
 2. Select **New draft security advisory**.
 3. Include as much of the following as you can:
    - Affected version(s) and the commit or release you tested.

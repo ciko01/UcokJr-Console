@@ -1,17 +1,17 @@
 {
   "name": "ucokjr",
-  "version": "4.0.3",
+  "version": "4.0.4",
   "description": "A powerful, self-hosted reverse proxy for OpenAI- and Anthropic-compatible AI clients, powered by native Bun and Elysia. It serves both protocols from a single server, routes every model across any configured provider, and translates requests and responses in real time — streaming and prompt caching included. Underneath it runs a full delivery engine: per-account health tracking, quota and cooldown enforcement, automatic failover across pools and providers, usage accounting, and telemetry. Point OpenCode, Cline, Claude Code, Codex, or any compatible client at UcokJr and it keeps its native protocol while the gateway absorbs every provider-specific difference behind it. Runs on embedded SQLite or external PostgreSQL with optional Redis coordination, ships as a global CLI with a system-tray console, and needs only Bun 1.4+ alongside Node.js/npm.",
   "license": "GPL-3.0-only",
   "type": "module",
   "packageManager": "bun@1.4.2",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/UcokJr/ucokjr.git"
+    "url": "git+https://github.com/ciko01/UcokJr-Console.git"
   },
-  "homepage": "https://github.com/UcokJr/ucokjr#readme",
+  "homepage": "https://github.com/ciko01/UcokJr-Console#readme",
   "bugs": {
-    "url": "https://github.com/UcokJr/ucokjr/issues"
+    "url": "https://github.com/ciko01/UcokJr-Console/issues"
   },
   "keywords": [
     "ai",

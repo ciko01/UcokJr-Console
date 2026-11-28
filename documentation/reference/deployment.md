@@ -172,7 +172,7 @@ Either clone the repository (source run) or install the npm package:
 
 ```bash
 # Option A — source
-git clone https://github.com/UcokJr/ucokjr.git /opt/ucokjr
+git clone https://github.com/ciko01/UcokJr-Console.git /opt/ucokjr
 cd /opt/ucokjr
 bun install --linker isolated --frozen-lockfile
 bun run build
