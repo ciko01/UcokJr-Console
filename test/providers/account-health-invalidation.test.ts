@@ -26,7 +26,7 @@ import {
 } from "../../src/transport/routing/route-catalog-repository";
 import { InMemoryRouteSnapshotService } from "../../src/transport/routing/route-model";
 import { createWorld, type GatewayWorld } from "../helpers/fixtures";
-import { requireDatabase } from "../helpers/database";
+import { dbDescribe, requireDatabase } from "../helpers/database";
 import { recordAccountCheck } from "../../src/providers/quota/refresh";
 import { createDefaultProviderRegistry } from "../../src/providers/default-registry";
 
@@ -102,7 +102,7 @@ describe("account error classification", () => {
 
 requireDatabase();
 
-describe("model cooldown route snapshot invalidation", () => {
+dbDescribe("model cooldown route snapshot invalidation", () => {
   let world: GatewayWorld;
   let routeService: InMemoryRouteSnapshotService;
 

@@ -182,3 +182,25 @@ export function requireDatabase(): void {
     await getTestPool();
   });
 }
+
+/**
+ * `beforeAll` that does not run at all when no isolated database is configured.
+ *
+ * A suite whose `test` blocks sit inside {@link dbDescribe} but whose `beforeAll`
+ * is registered unconditionally still fails on a machine with no test database:
+ * the hook calls `getTestPool()`, which throws, and Bun reports the whole file
+ * as a failing `(unnamed)` test before the skipped blocks ever announce
+ * themselves. Five suites shipped that shape and made a bare `bun test` red
+ * for a reason that had nothing to do with the code under test.
+ *
+ * Pair it with {@link dbAfterAll} so teardown cannot run against a pool that
+ * was never created.
+ */
+type Hook = typeof beforeAll;
+
+const skipHook = ((() => undefined) as unknown) as Hook;
+
+export const dbBeforeAll: Hook = testDatabaseUrl ? beforeAll : skipHook;
+
+/** `afterAll` counterpart of {@link dbBeforeAll}. */
+export const dbAfterAll: Hook = testDatabaseUrl ? afterAll : skipHook;

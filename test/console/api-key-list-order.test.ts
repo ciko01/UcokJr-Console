@@ -7,11 +7,11 @@
  * vanished from the console while the default key (oldest row) survived.
  * `list()` orders parents first, so the console always sees its keys.
  */
-import { afterAll, beforeAll, expect, test } from "bun:test";
+import { expect, test } from "bun:test";
 import { createHash, randomUUID } from "node:crypto";
 import { DrizzleApiKeyStore } from "../../src/persistence/stores/api-key-store";
 import { getDb } from "../../src/persistence/boot";
-import { dbDescribe, getTestPool } from "../helpers/database";
+import { dbAfterAll, dbBeforeAll, dbDescribe, getTestPool } from "../helpers/database";
 
 const hash = (seed: string) => createHash("sha256").update(seed).digest("hex");
 
@@ -20,7 +20,7 @@ let defaultId = "";
 let templateId = "";
 let childId = "";
 
-beforeAll(async () => {
+dbBeforeAll(async () => {
   const pool = await getTestPool();
   const tenant = await pool.query<{ id: string }>(
     "insert into tenants (name, status) values ($1, $2) returning id",
@@ -57,7 +57,7 @@ beforeAll(async () => {
   );
 });
 
-afterAll(async () => {
+dbAfterAll(async () => {
   if (tenantId === "") return;
   const pool = await getTestPool();
   await pool.query("delete from tenants where id = $1", [tenantId]);

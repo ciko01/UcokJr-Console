@@ -9,12 +9,12 @@
  * Google Cloud IPs (35.247.128.192, 35.194.181.114). This test locks the
  * contract the share page advertises: "one child key per canonical client IP".
  */
-import { afterAll, beforeAll, expect, test } from "bun:test";
+import { expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
 import { DrizzleShareLinkStore, hashShareToken } from "../../src/persistence/stores/share-store";
 import { createShareRouter } from "../../src/console/share/share-router";
 import { getDb } from "../../src/persistence/boot";
-import { dbDescribe, getTestPool } from "../helpers/database";
+import { dbAfterAll, dbBeforeAll, dbDescribe, getTestPool } from "../helpers/database";
 
 let tenantId = "";
 let parentKeyId = "";
@@ -32,7 +32,7 @@ async function ensureTenant(): Promise<string> {
   return tenantId;
 }
 
-beforeAll(async () => {
+dbBeforeAll(async () => {
   const tid = await ensureTenant();
   const pool = await getTestPool();
   token = randomUUID().replace(/-/g, "").repeat(2).slice(0, 64);
@@ -84,7 +84,7 @@ beforeAll(async () => {
   });
 });
 
-afterAll(async () => {
+dbAfterAll(async () => {
   if (tenantId === "") return;
   const pool = await getTestPool();
   await pool.query("delete from tenants where id = $1", [tenantId]);

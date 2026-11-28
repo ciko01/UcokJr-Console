@@ -30,7 +30,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { pgHandleFromPool } from "../../src/persistence/db-pg";
 import { apiKeys, telemetryEvents, telemetryUsageTotals } from "../../src/persistence/schema";
 import { aggregateUsage } from "../../src/persistence/stores/telemetry-store";
-import { createRunId, dbDescribe, getTestPool, requireDatabase } from "../helpers/database";
+import { createRunId, dbBeforeAll, dbDescribe, getTestPool, requireDatabase } from "../helpers/database";
 import { createTenant } from "../helpers/fixtures";
 
 // Sandbox: set UCOKJR_DATA_DIR before importing share-stats or event-log.
@@ -58,8 +58,17 @@ const HOUR_MS = 3_600_000;
  *
  * Built over the suite's own migrated pool: the port takes a `db` explicitly
  * now, and `getDb()` would need a booted lite database this suite never boots.
+ *
+ * Resolved in a `dbBeforeAll` rather than at import time. As a module-level
+ * `await` this ran on every `bun test`, so a machine without
+ * `UCOKJR_TEST_DATABASE_URL` failed the file during import — before any
+ * `dbDescribe` block could skip — and the failure surfaced as an unnamed test.
  */
-const shareDb = pgHandleFromPool(await getTestPool());
+let shareDb!: ReturnType<typeof pgHandleFromPool>;
+
+dbBeforeAll(async () => {
+  shareDb = pgHandleFromPool(await getTestPool());
+});
 
 /**
  * One isolated tenant plus the rows written under it.

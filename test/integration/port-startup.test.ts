@@ -145,7 +145,13 @@ test("bun run honors a saved custom port and exits with actionable blocked-port 
     `UCOKJR_DB_MODE=lite\nUCOKJR_ENCRYPTION_KEY=${"a".repeat(64)}\nPORT=${port}\nUCOKJR_DATA_DIR=${join(configDir, "data")}\n`);
   const env = { ...process.env };
   delete env.PORT;
-  const child = Bun.spawn([process.execPath, "run", "scripts/cli/main.ts", "menu"], {
+  // `--no-env-file` is load-bearing. Bun loads `.env` from the working
+  // directory automatically, and the CLI's own reader never overrides a
+  // variable that is already set — so a developer checkout whose `.env` names
+  // `PORT=12801` won over the saved port in `configDir` and this assertion
+  // failed with the wrong port in the message. CI has no `.env`, which is why
+  // the leak only ever showed up on a machine that runs the gateway locally.
+  const child = Bun.spawn([process.execPath, "run", "--no-env-file", "scripts/cli/main.ts", "menu"], {
     cwd: resolve(import.meta.dir, "..", ".."),
     env,
     stdin: "ignore",

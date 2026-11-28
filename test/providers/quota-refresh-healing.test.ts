@@ -11,12 +11,12 @@ import { getDb } from "../../src/persistence/boot";
 import { providerAccounts } from "../../src/persistence/schema";
 import { eq } from "drizzle-orm";
 import { createWorld, type GatewayWorld } from "../helpers/fixtures";
-import { requireDatabase } from "../helpers/database";
+import { dbDescribe, requireDatabase } from "../helpers/database";
 import { recordAccountCheck } from "../../src/providers/quota/refresh";
 
 requireDatabase();
 
-describe("recordAccountCheck healing", () => {
+dbDescribe("recordAccountCheck healing", () => {
   let world: GatewayWorld;
 
   beforeAll(async () => {
