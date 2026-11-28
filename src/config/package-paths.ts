@@ -1,17 +1,40 @@
+import { existsSync } from "node:fs";
 import { homedir } from "node:os";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 
 /**
  * Absolute root containing package assets. A compiled Bun executable has a
- * virtual `import.meta.dir`, so deployments can point this at the shipped
- * assets directory explicitly.
+ * virtual `import.meta.dir` (`B:/~BUN/root/ucokjr`), so the value is resolved in
+ * this order:
+ *
+ *   1. `UCOKJR_PACKAGE_ROOT` — the explicit override. The npm launcher and the
+ *      installers set it; it always wins.
+ *   2. The directory holding the executable, when it actually carries the
+ *      assets. A standalone release download (a bare binary with `migrations/`
+ *      beside it) has no launcher to set the variable, so without this step it
+ *      fell through to the virtual path and died with
+ *      `ENOENT: scandir 'B:\migrations\lite-sqlite3'`.
+ *   3. `import.meta.dir/../..` — the checkout layout, unchanged for dev.
+ *
+ * The check in step 2 is a real filesystem probe, not a guess about the layout:
+ * a binary dropped somewhere with no assets beside it must not claim that
+ * directory as the root, or the failure moves from "cannot find migrations" to
+ * "cannot find migrations in a directory that exists", which is harder to read.
  */
 function resolvePackageRoot(
   moduleDir: string,
   configuredRoot: string | undefined,
+  executablePath: string | undefined = process.execPath,
 ): string {
-  const root = configuredRoot?.trim();
-  return root ? resolve(root) : resolve(moduleDir, "..", "..");
+  const configured = configuredRoot?.trim();
+  if (configured) return resolve(configured);
+
+  if (executablePath) {
+    const besideExecutable = dirname(executablePath);
+    if (existsSync(resolve(besideExecutable, "migrations"))) return besideExecutable;
+  }
+
+  return resolve(moduleDir, "..", "..");
 }
 
 export const PACKAGE_ROOT = resolvePackageRoot(

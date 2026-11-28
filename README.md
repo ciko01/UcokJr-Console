@@ -1,6 +1,6 @@
 # UcokJr
 
-**v4.0.0**
+**v4.0.1**
 
 > UcokJr is a fork of [risunCodex/Cartethyia](https://github.com/risunCodex/Cartethyia),
 > continued under the same GPL-3.0-only license. See [NOTICE](NOTICE) for attribution.

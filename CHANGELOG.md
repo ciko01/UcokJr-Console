@@ -8,6 +8,19 @@ current baseline; an existing one applies the numbered files that followed it.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [4.0.1] - 2026-11-28
+
+### Fixed
+
+- **A standalone binary could not find its own migrations.** `PACKAGE_ROOT`
+  resolved from `import.meta.dir`, which a compiled Bun executable reports as a
+  virtual path (`B:/~BUN/root/ucokjr`). Startup therefore died with
+  `ENOENT: scandir 'B:\migrations\lite-sqlite3'` unless `UCOKJR_PACKAGE_ROOT`
+  was set — and only the npm launcher and the installers set it, so every
+  release-download binary was broken out of the box. The resolver now falls back
+  to the directory holding the executable when `migrations/` sits beside it.
+  Checkout and npm installs are unchanged: the explicit override still wins.
+
 ## [4.0.0] - 2026-11-28
 
 First public release of UcokJr, a fork of
