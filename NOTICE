@@ -1,0 +1,49 @@
+# NOTICE
+
+## UcokJr
+
+UcokJr is a fork of **Cartethyia**, originally published at
+<https://github.com/risunCodex/Cartethyia> by the Cartethyia authors and
+contributors.
+
+UcokJr is **not** the original project, and it is not endorsed by or affiliated
+with the upstream maintainers. Bug reports, feature requests, and support for
+UcokJr belong here: <https://github.com/UcokJr/ucokjr/issues>. Do not send them
+upstream.
+
+## Changes made in this fork
+
+Starting from upstream `v3.9.1`, UcokJr changes the following. A dated, itemised
+record lives in [CHANGELOG.md](CHANGELOG.md).
+
+- Renamed the project, CLI, environment-variable prefix (`UCOKJR_*`), dashboard
+  branding, and repository URLs from Cartethyia to UcokJr.
+- Replaced the upstream wordmark and console artwork with UcokJr equivalents.
+- Added a console "Auto Login" surface for Kiro device sign-in, a Google/GSuite
+  browser sign-in flow with a sequential account queue and a loopback callback
+  handler, and an unattended driver.
+- **Removed** the auto-login feature again before the first public release. The
+  code is not present in this repository's history; this release is published
+  from a fresh history that never contained it.
+- Disabled the upstream release check by default and pointed release/update
+  lookups at this repository.
+- Restarted versioning at `4.0.0` so fork releases never collide with upstream
+  tags.
+
+## License
+
+UcokJr is distributed under **GPL-3.0-only**, the same license as upstream. The
+full text is in [LICENSE](LICENSE).
+
+Under GPL-3.0 §5, anyone who redistributes UcokJr — a build, a binary, a hosted
+instance with source obligations, or a further fork — must:
+
+1. keep this NOTICE and the upstream attribution intact;
+2. state prominently that the work was modified, and when;
+3. ship the complete corresponding source under GPL-3.0-only.
+
+## Copyright
+
+Copyright in the upstream portions of this codebase remains with the Cartethyia
+authors and contributors. Copyright in UcokJr's own modifications is held by the
+UcokJr contributors. No copyright is claimed over upstream work.

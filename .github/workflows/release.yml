@@ -1,0 +1,114 @@
+# UcokJr release: build the standalone binary for every target and attach it
+# to a GitHub Release.
+#
+# Trigger by pushing a version tag (`v4.0.0`, `v4.0.1-rc.1`, ...). The job
+# refuses to publish when the tag and `package.json` disagree, so a typo can
+# never mint a release whose binary reports a different version than the tag.
+#
+# The binary is built per-OS on purpose: `bun build --compile` embeds the host
+# Bun runtime, so a Linux runner cannot emit a working macOS or Windows
+# executable. Each target therefore builds natively and uploads its own asset.
+#
+# Required repository setting: Actions must be allowed to create releases
+# (`Settings -> Actions -> General -> Workflow permissions -> Read and write`).
+
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --linker isolated --frozen-lockfile
+      - run: bun run typecheck
+      - name: Tag matches package.json
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          pkg="$(bun -e 'console.log(require("./package.json").version)')"
+          if [ "$tag" != "$pkg" ]; then
+            echo "::error::tag v$tag does not match package.json version $pkg"
+            exit 1
+          fi
+
+  build:
+    needs: verify
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            asset: ucokjr-linux-x64
+          - os: macos-latest
+            asset: ucokjr-darwin-arm64
+          - os: windows-latest
+            asset: ucokjr-windows-x64.exe
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --linker isolated --frozen-lockfile
+      - name: Build
+        run: bun run build
+      - name: Stage artifact
+        shell: bash
+        run: |
+          # `build:binary` writes dist/ucokjr (or dist/ucokjr.exe on Windows).
+          # Pick whichever exists rather than guessing the platform suffix.
+          src=""
+          for candidate in dist/ucokjr.exe dist/ucokjr; do
+            if [ -f "$candidate" ]; then src="$candidate"; break; fi
+          done
+          if [ -z "$src" ]; then
+            echo "::error::no compiled binary found in dist/"
+            ls -la dist || true
+            exit 1
+          fi
+          mkdir -p release-assets
+          cp "$src" "release-assets/${{ matrix.asset }}"
+          ls -la release-assets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: release-assets/${{ matrix.asset }}
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Checksums
+        run: |
+          cd release-assets
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release-assets/*
+          generate_release_notes: true
+          fail_on_unmatched_files: true

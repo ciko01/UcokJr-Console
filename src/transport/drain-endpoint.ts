@@ -1,0 +1,85 @@
+/**
+ * Operator drain endpoint: `POST /admin/drain` asks a running gateway to shut
+ * down gracefully.
+ *
+ * Why an endpoint exists at all. On Linux the process handles `SIGTERM`/
+ * `SIGINT` (see `main.ts`), which is how a container stop or an in-place image
+ * swap drains in-flight requests. Windows has no deliverable catchable signal:
+ * `process.kill(pid, "SIGTERM")` — and MSYS `kill` — terminate a Bun process
+ * *without* running its JS handler (measured), so a Windows-hosted gateway can
+ * only be stopped by a hard kill that truncates every in-flight response. This
+ * route gives a scriptable graceful stop there, and a second, signal-free path
+ * everywhere else.
+ *
+ * It is off unless `UCOKJR_DRAIN_TOKEN` is set, and gated twice:
+ * the request must come from loopback, and it must carry the token compared in
+ * constant time. The peer check is independent of the secret, so a leaked token
+ * alone cannot stop a remote gateway. The drain runs after the 202 is flushed,
+ * so the caller gets an acknowledgement rather than a dropped connection.
+ */
+import { timingSafeEqual } from "node:crypto";
+import { GatewayError } from "../protocol/gateway-error";
+import { isLoopbackPeer } from "../shared/peer";
+
+interface DrainEndpointDeps {
+  /** Shared secret; the route is registered only when this is set. */
+  readonly token: string;
+  /** Begins the graceful drain (the process's own shutdown path). */
+  readonly triggerDrain: () => void;
+  /** Peer address of the request, resolved by the composition root. */
+  readonly resolvePeerAddress: (request: Request) => string | null;
+}
+
+/** Constant-time token comparison; length mismatch short-circuits safely. */
+function tokenMatches(provided: string | null, expected: string): boolean {
+  if (provided === null) return false;
+  const a = Buffer.from(provided, "utf-8");
+  const b = Buffer.from(expected, "utf-8");
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+interface LoopbackAdminGate {
+  /** Peer address of the request, resolved by the composition root. */
+  readonly peer: string | null;
+  /** Shared secret; the route is registered only when this is set. */
+  readonly token: string;
+  /** `policy_rejected` (403) message, preserved per surface. */
+  readonly policyRejectedMessage: string;
+  /** `authentication_failed` (401) message, preserved per surface. */
+  readonly authenticationFailedMessage: string;
+}
+
+/**
+ * The shared security gate for host-local admin operations: the request must
+ * come from loopback, then it must carry the drain token compared in constant
+ * time. The peer check is independent of the secret, so a leaked token alone
+ * cannot reach a remote surface. The peer refusal comes first, then the token,
+ * with the codes and messages preserved verbatim per caller.
+ */
+export function requireLoopbackAdmin(request: Request, gate: LoopbackAdminGate): void {
+  if (!isLoopbackPeer(gate.peer))
+    throw new GatewayError("policy_rejected", 403, gate.policyRejectedMessage);
+  if (!tokenMatches(request.headers.get("x-drain-token"), gate.token))
+    throw new GatewayError("authentication_failed", 401, gate.authenticationFailedMessage);
+}
+
+export function createDrainHandler(
+  deps: DrainEndpointDeps,
+): (context: { request: Request }) => Promise<Response> {
+  return async ({ request }) => {
+    requireLoopbackAdmin(request, {
+      peer: deps.resolvePeerAddress(request),
+      token: deps.token,
+      policyRejectedMessage: "drain is only available from loopback (request {requestId}). This operation is only allowed from a trusted loopback connection — no hard feelings 🫂",
+      authenticationFailedMessage: "invalid drain token (request {requestId}). Wrong key, right door — check the token 🔑",
+    });
+    // Acknowledge first, then drain: the response must be on the wire before the
+    // shutdown path starts closing sockets, or the caller sees a dropped
+    // connection instead of a 202.
+    setTimeout(() => deps.triggerDrain(), 0);
+    return new Response(JSON.stringify({ status: "draining" }), {
+      status: 202,
+      headers: { "content-type": "application/json", "cache-control": "no-store" },
+    });
+  };
+}
