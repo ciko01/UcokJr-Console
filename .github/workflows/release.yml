@@ -1,9 +1,16 @@
-# UcokJr release: build the standalone binary for every target and attach it
-# to a GitHub Release.
+# UcokJr release: build the standalone binary for every target and attach a
+# self-contained archive to a GitHub Release.
 #
-# Trigger by pushing a version tag (`v4.0.0`, `v4.0.1-rc.1`, ...). The job
+# Trigger by pushing a version tag (`v4.0.1`, `v4.0.2-rc.1`, ...). The verify job
 # refuses to publish when the tag and `package.json` disagree, so a typo can
 # never mint a release whose binary reports a different version than the tag.
+#
+# **The archive is the artifact, not the bare binary.** The compiled gateway
+# resolves `migrations/` through `PACKAGE_ROOT`, and a bare download has no
+# launcher to set `UCOKJR_PACKAGE_ROOT` — 4.0.0 shipped only the executable and
+# every download died with `ENOENT: scandir 'B:\migrations\lite-sqlite3'`.
+# `src/config/package-paths.ts` now falls back to the executable's own directory,
+# so the archive must keep `migrations/` beside the binary for that to hold.
 #
 # The binary is built per-OS on purpose: `bun build --compile` embeds the host
 # Bun runtime, so a Linux runner cannot emit a working macOS or Windows
@@ -54,10 +61,13 @@ jobs:
         include:
           - os: ubuntu-latest
             asset: ucokjr-linux-x64
+            archive: ucokjr-linux-x64.tar.gz
           - os: macos-latest
             asset: ucokjr-darwin-arm64
+            archive: ucokjr-darwin-arm64.tar.gz
           - os: windows-latest
             asset: ucokjr-windows-x64.exe
+            archive: ucokjr-windows-x64.zip
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -68,7 +78,7 @@ jobs:
       - run: bun install --linker isolated --frozen-lockfile
       - name: Build
         run: bun run build
-      - name: Stage artifact
+      - name: Stage the self-contained archive
         shell: bash
         run: |
           # `build:binary` writes dist/ucokjr (or dist/ucokjr.exe on Windows).
@@ -82,13 +92,34 @@ jobs:
             ls -la dist || true
             exit 1
           fi
+
+          stage="ucokjr"
+          rm -rf "$stage"
+          mkdir -p "$stage"
+          cp "$src" "$stage/${{ matrix.asset }}"
+          # Without migrations/ beside the binary, startup dies on the very
+          # first database open. Both modes ship so one download serves a lite
+          # and a full install.
+          cp -r migrations "$stage/migrations"
+          cp NOTICE LICENSE README.md .env.example "$stage/"
+          chmod +x "$stage/${{ matrix.asset }}" || true
+
           mkdir -p release-assets
-          cp "$src" "release-assets/${{ matrix.asset }}"
+          case "${{ matrix.archive }}" in
+            *.zip)
+              (command -v zip >/dev/null && zip -q -r "release-assets/${{ matrix.archive }}" "$stage") \
+                || powershell -NoProfile -Command "Compress-Archive -Path '$stage' -DestinationPath 'release-assets/${{ matrix.archive }}'"
+              ;;
+            *)
+              tar -czf "release-assets/${{ matrix.archive }}" "$stage"
+              ;;
+          esac
+
           ls -la release-assets
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.asset }}
-          path: release-assets/${{ matrix.asset }}
+          name: ${{ matrix.archive }}
+          path: release-assets/${{ matrix.archive }}
           if-no-files-found: error
           retention-days: 7
 
@@ -112,3 +143,18 @@ jobs:
             release-assets/*
           generate_release_notes: true
           fail_on_unmatched_files: true
+          body: |
+            Standalone gateway build. Download the archive for your platform,
+            extract it, and keep `migrations/` **beside** the binary — the
+            gateway resolves its schema files relative to the executable.
+
+            ```bash
+            tar -xzf ucokjr-linux-x64.tar.gz
+            cd ucokjr
+            UCOKJR_DB_MODE=lite ./ucokjr-linux-x64
+            ```
+
+            On Windows, unzip and run `ucokjr-windows-x64.exe`; set `PORT` to
+            move it off the default `12800`.
+
+            Verify the download against `SHA256SUMS.txt`.

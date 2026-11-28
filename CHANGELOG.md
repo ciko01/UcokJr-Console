@@ -8,6 +8,18 @@ current baseline; an existing one applies the numbered files that followed it.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [4.0.2] - 2026-11-28
+
+### Changed
+
+- **Release assets are self-contained archives now.** 4.0.0 and 4.0.1 attached a
+  bare executable, and the gateway resolves `migrations/` relative to itself, so
+  every download failed at startup unless the folder was fetched by hand. Each
+  release now ships `ucokjr-<platform>-<arch>.tar.gz` (or `.zip` on Windows)
+  containing the binary, `migrations/`, `NOTICE`, `LICENSE`, and `README.md`.
+- README documents the standalone install: extract, keep `migrations/` beside
+  the binary, run with `UCOKJR_DB_MODE=lite`.
+
 ## [4.0.1] - 2026-11-28
 
 ### Fixed

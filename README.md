@@ -1,6 +1,6 @@
 # UcokJr
 
-**v4.0.1**
+**v4.0.2**
 
 > UcokJr is a fork of [risunCodex/Cartethyia](https://github.com/risunCodex/Cartethyia),
 > continued under the same GPL-3.0-only license. See [NOTICE](NOTICE) for attribution.
@@ -41,6 +41,25 @@ ujr
 Install it **globally**. A local install drops `ucokjr`/`ujr` into
 `./node_modules/.bin/` — not on your `PATH`, so the commands won't be found.
 Use `npx ucokjr` for a local run.
+
+### Standalone binary
+
+Every [release](https://github.com/UcokJr/ucokjr/releases) ships a self-contained
+archive per platform (`ucokjr-linux-x64.tar.gz`, `ucokjr-darwin-arm64.tar.gz`,
+`ucokjr-windows-x64.zip`). No npm, no Node — just extract and run:
+
+```bash
+tar -xzf ucokjr-linux-x64.tar.gz
+cd ucokjr
+UCOKJR_DB_MODE=lite ./ucokjr-linux-x64
+```
+
+Keep `migrations/` **beside** the binary. The gateway resolves its schema files
+relative to the executable, and a binary moved away from that folder fails at
+startup with `ENOENT: scandir 'migrations/lite-sqlite3'`. If you need the assets
+somewhere else, point `UCOKJR_PACKAGE_ROOT` at the directory holding them.
+`PORT` moves the listener off the default `12800`. Verify your download against
+the release's `SHA256SUMS.txt`.
 
 Update and remove:
 
